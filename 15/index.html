@@ -234,7 +234,7 @@ function pts(t){var c=t.cuts.filter(Boolean).map(function(p){return p.slice();})
 function lerp(P,x,a,b){if(x<=P[0][a])return P[0][b];for(var i=1;i<P.length;i++){if(x<=P[i][a]){var p=P[i-1],q=P[i];return p[b]+(q[b]-p[b])*(x-p[a])/((q[a]-p[a])||1);}}return P[P.length-1][b];}
 function byPct(t){var P=pts(t).slice().sort(function(a,b){return a[2]-b[2]||a[1]-b[1];}),o=[];P.forEach(function(p){if(!o.length||p[2]>o[o.length-1][2])o.push(p);else o[o.length-1]=p;});return o;}
 function gradeByPct(p){var c=[96,89,77,60,40,23,11,4];for(var i=0;i<8;i++)if(p>=c[i])return i+1;return 9;}
-function engG(r){r=+r;return r>=90?1:Math.max(1,Math.min(9,Math.floor((100-r)/10)+1));}
+function engG(r){r=+r;return r>=90?1:Math.max(1,Math.min(9,Math.floor((99-r)/10)+1));}
 function hisG(r){var c=[40,35,30,25,20,15,10,5];for(var i=0;i<8;i++)if(r>=c[i])return i+1;return 9;}
 var E,CUR; // 시험별 곡선
 function setup(){E=D.cuts[st.exam];
@@ -251,13 +251,15 @@ function Ts(P,bs,bo,add){return V(P.t[0],bs,bo,add)+V(P.t[1],bs,bo,add);}
 function Tb(P,bs){return Math.max(V(P.t[0],bs),V(P.t[1],bs));}
 function tb(a,g){return a[Math.max(1,Math.min(9,g))-1];}
 function isNat(x){return x.tm==="C"||(x.tm!=="S"&&x.cat<=4);}
+var NATRE=/(?<![전육])공학|컴퓨터|소프트웨어|데이터과학|보안|반도체|정보통신|AI융합|수학과|물리|(?<!문)화학과|생명|바이오|의과학|나노|환경학과/;
+function natF(x){if(/\(인문/.test(x.nm))return false;if(/\(자연/.test(x.nm))return true;return isNat(x)||NATRE.test(x.nm);}
 function has(x,re){return re.test(x.nm);}
 var U={};
 function nm(x,re){return re.test(x.nm);}
 U["서울대"]={txt:function(){return "국어 표점 + 수학 표점×1.2 + 탐구 표점 합×0.8, 영어·한국사 등급 감점 (과탐 Ⅰ+Ⅱ 3점, Ⅱ+Ⅱ 5점 가산)";},
   f:function(x,P){var adj=0;if(x.tm==="C"&&P.t[0].sci&&P.t[1].sci){var c=(P.t[0].ii?1:0)+(P.t[1].ii?1:0);adj=c===2?5:c===1?3:0;}
     return P.K+1.2*P.M+0.8*(P.t[0].std+P.t[1].std)+adj-tb([0,.5,2,4,6,8,10,12,14],P.eng)-tb([0,0,0,.4,.8,1.2,1.6,2,2.4],P.his);}};
-function ysType(x){if(nm(x,/상경|경제|응용통계|의류환경|식품영양|실내건축|아동|통합디자인|간호|언더우드|융합인문사회|융합과학공학/))return 3;if(nm(x,/\(인문\)/))return 1;if(nm(x,/\(자연\)/))return 2;return isNat(x)?2:1;}
+function ysType(x){if(nm(x,/상경|경제|응용통계|의류환경|식품영양|실내건축|아동|통합디자인|간호|언더우드|융합인문사회|융합과학공학/))return 3;if(nm(x,/\(인문\)/))return 1;if(nm(x,/\(자연\)/))return 2;return natF(x)?2:1;}
 /* 연세대 2027 정시 사회탐구·과학탐구 통합 변환점수 (입학처 2026-12-16 공개, 백분위 100→0) */
 var YVP=[69.24,68.19,67.26,66.73,66.25,65.72,65.27,64.82,64.35,63.9,63.53,63.13,62.76,62.44,62.13,61.82,61.5,61.18,60.85,60.57,60.27,59.97,59.68,59.39,59.12,58.82,58.52,58.18,57.81,57.45,57.1,56.75,56.43,56.08,55.73,55.37,55.01,54.66,54.28,53.9,53.53,53.13,52.74,52.3,51.89,51.48,51.07,50.69,50.32,49.92,49.57,49.16,48.8,48.44,48.09,47.76,47.4,47.04,46.68,46.31,45.94,45.57,45.25,44.94,44.62,44.3,43.98,43.65,43.34,43.05,42.76,42.47,42.19,41.89,41.56,41.25,40.94,40.65,40.37,40.11,39.83,39.56,39.31,39.05,38.8,38.55,38.27,37.98,37.7,37.41,37.09,36.79,36.45,36.1,35.72,35.29,34.84,34.2,33.53,32.59,30.53];
 function yvp(t){if(st.exam!=="csat")return vp(t.pct,t.sci);var p=Math.max(0,Math.min(100,t.pct)),i=Math.floor(p),f=p-i,a=YVP[100-i],b=i<100?YVP[99-i]:a;return a+(b-a)*f;}
@@ -265,7 +267,7 @@ U["연세대"]={txt:function(n,b,s,x){var t=ysType(x);return t===3?"통합: 국 
   f:function(x,P){var t=ysType(x),e=tb([100,95,87.5,75,60,40,25,12.5,5],P.eng),h=tb([0,0,0,0,.2,.4,.6,.8,1],P.his),T=0;P.t.forEach(function(q){T+=yvp(q)*(1+((t===2&&q.sci)||(t===1&&!q.sci)?.03:0));});
     return t===3?(P.K+P.M+e+.5*T)*950/600-h:t===2?(P.K+1.5*P.M+e+1.5*T)*950/900-h:(1.5*P.K+P.M+e+T)*950/800-h;}};
 U["고려대"]={txt:function(n){return n?"자연: 국 200·수 240·탐 200 (과탐 3%), 영어 등급당 3점 감점":"인문: 국 200·수 200·탐 160, 영어 등급당 3점 감점";},
-  f:function(x,P){var n=isNat(x)&&!has(x,/간호|가정교육/),e=tb([0,3,6,9,12,15,18,21,24],P.eng),h=tb([0,0,0,0,.2,.4,.6,.8,2],P.his),T=Ts(P,n?.03:0);
+  f:function(x,P){var n=natF(x)&&!has(x,/간호|가정교육/),e=tb([0,3,6,9,12,15,18,21,24],P.eng),h=tb([0,0,0,0,.2,.4,.6,.8,2],P.his),T=Ts(P,n?.03:0);
     return (n?(P.K+1.2*P.M+T)*1000/640:(P.K+P.M+.8*T)*1000/560)-e-h;}};
 U["서강대"]={txt:function(){return "국 1.1·수 1.3 또는 국 1.3·수 1.1 중 높은 쪽 + 탐구 0.6, 영어·한국사 가산";},
   f:function(x,P){return Math.max(1.1*P.K+1.3*P.M,1.3*P.K+1.1*P.M)+.6*Ts(P)+tb([100,99.5,98.5,97,95,92.5,89.5,86,82],P.eng)+tb([10,10,10,10,9.5,9,8.5,8,7.5],P.his);}};
@@ -286,12 +288,12 @@ U["성균관대"]={txt:function(){return "학과별로 다름: 국·수 중 잘 
     if(ty==="med")return 1000*(.3*k+.3*m+.2*t2+.2*en)-h;
     if(ty==="mt"){var A=Math.max(m,t2),B=Math.min(m,t2);return 1000*(.15*k+.4*A+.3*B+.15*en)-h;}
     var hi=Math.max(k,m),lo=Math.min(k,m);return 1000*(ty[0]/100*hi+ty[1]/100*lo+ty[2]/100*(ty[4]===1?t1:t2)+ty[3]/100*en)-h;}};
-function hyType(x){return nm(x,/정보시스템|경제금융|경영학부|파이낸스|의류|실내건축|인터칼리지/)?"b":(isNat(x)||nm(x,/간호/))?"n":"h";}
+function hyType(x){return nm(x,/정보시스템|경제금융|경영학부|파이낸스|의류|실내건축|인터칼리지/)?"b":(natF(x)||nm(x,/간호/))?"n":"h";}
 U["한양대"]={txt:function(n,b,s,x){var t=hyType(x);return t==="n"?"자연: 국 25·수 40·영 10·탐 25":t==="b"?"상경: 국 35·수 35·영 10·탐 20":"인문: 국 35·수 30·영 10·탐 25";},
   f:function(x,P){var t=hyType(x),n=t==="n",w=n?[250,400,250]:t==="b"?[350,350,200]:[350,300,250];
     var e=tb(n?[100,98,94,88,80,70,58,44,28]:[100,96,90,82,72,60,46,30,12],P.eng),h=Math.max(0,P.his-(n?4:3))*.1;
     return w[0]*P.K/CUR.kmax+w[1]*P.M/CUR.mmax+w[2]*Ts(P)/(2*CUR.vmax)+e-h;}};
-function cauType(x){return nm(x,/간호.*인문/)||x.cat===5||x.cat===6?"s":isNat(x)?"n":"h";}
+function cauType(x){return nm(x,/간호.*인문/)||x.cat===5||x.cat===6?"s":natF(x)?"n":"h";}
 U["중앙대(서울)"]={txt:function(n,b,s,x){var t=cauType(x);return t==="n"?"자연: 국 30·수 35·탐 35 (과탐 5%), 영어 가산":t==="s"?"사회·경영경제: 국 30·수 40·탐 30, 영어 가산":"인문·사범: 국 35·수 30·탐 35 (사탐 5%), 영어 가산";},
   f:function(x,P){var t=cauType(x),r=t==="n"?[.3,.35,.35]:t==="s"?[.3,.4,.3]:[.35,.3,.35];
     return (P.K*r[0]+P.M*r[1]+Ts(P,t==="n"?.05:0,t==="h"?.05:0)*r[2])*5+tb([100,98,95,92,86,75,64,58,50],P.eng)+tb([10,10,10,10,9.6,9.2,8.8,8.4,8],P.his);}};
@@ -301,13 +303,13 @@ U["경희대"]={txt:function(n,b,s,x){var t=khuType(x);return t==="n"?"자연: �
   f:function(x,P){var t=khuType(x),r=t==="n"?[.25,.4,.35]:t==="s"?[.35,.35,.3]:[.4,.25,.35],add=(t==="n"&&!nm(x,/자유전공/))?4:0;
     return 3*(r[0]*P.K+r[1]*P.M+r[2]*Ts(P,0,0,add))+tb([0,0,-2,-4,-8,-12,-18,-24,-30],P.eng)+tb([0,0,0,0,-2,-4,-8,-14,-20],P.his);}};
 function hufsType(x){if(nm(x,/ELLT|정치외교|행정|미디어커뮤니케이션|사회과학대학|경제|국제통상|상경|경영학부|SocialScience|국제학부|Diplomacy|Trade|국제금융|GlobalBusiness|경상대학|Finance/)||x.cat===5||x.cat===6)return "b";
-  return (nm(x,/Language&AI|AI융합대학|AI데이터/)||isNat(x))?"n":"a";}
+  return (nm(x,/Language&AI|AI융합대학|AI데이터/)||natF(x))?"n":"a";}
 U["한국외대"]={txt:function(n,b,s,x){var t=hufsType(x);return t==="n"?"자연: 국 20·수 35·영 15·탐 30":t==="b"?"인문B: 국 30·수 35·영 15·탐 20":"인문A: 국 30·수 30·영 20·탐 20";},
   f:function(x,P){var t=hufsType(x),r=t==="n"?[.2,.35,.3,15]:t==="b"?[.3,.35,.2,15]:[.3,.3,.2,20];
     var e=tb(r[3]===20?[200,198,194,188,180,170,150,120,0]:[150,148.5,145.5,141,135,127.5,112.5,90,0],P.eng);
     return 1000*(r[0]*P.K/CUR.kmax+r[1]*P.M/CUR.mmax+r[2]*Ts(P)/(2*CUR.vmax))+e-tb([0,0,0,.2,.4,.6,.8,1,2],P.his);}};
 U["서울시립대"]={txt:function(n,b){return n?"자연: 국 30·수 40·영 10·탐 20 (과탐 2과목 3%)":b?"인문Ⅰ: 국 35·수 35·영 15·탐 15 (사탐 2과목 3%)":"인문Ⅱ: 국 35·수 25·영 20·탐 20 (사탐 2과목 3%)";},
-  f:function(x,P){var n=isNat(x),b=x.cat===5||has(x,/사회복지|도시행정|자유전공|세무/),r=n?[.3,.4,.2]:b?[.35,.35,.15]:[.35,.25,.2];
+  f:function(x,P){var n=natF(x),b=x.cat===5||has(x,/사회복지|도시행정|자유전공|세무/),r=n?[.3,.4,.2]:b?[.35,.35,.15]:[.35,.25,.2];
     var e=tb(n?[100,97,90,80,65,50,30,10,0]:b?[150,146,135,120,95,75,45,15,0]:[200,194,184,160,130,100,60,20,0],P.eng);
     var both=P.t[0].sci&&P.t[1].sci,none=!P.t[0].sci&&!P.t[1].sci,T=Ts(P)/(2*CUR.vmax)*((n&&both)||(!n&&none)?1.03:1);
     return 1000*(r[0]*P.K/CUR.kmax+r[1]*P.M/CUR.mmax+r[2]*T)+e+tb([0,0,0,0,-2,-4,-6,-8,-10],P.his);}};
@@ -323,16 +325,16 @@ U["동국대"]={txt:function(n,b,s,x){return dguNat(x)?"자연: 국 25·수 35·
     var M=P.M*(bm&&P.calc?1.03:1),T=Ts(P,bsc?.03:0,ci?.03:0);
     return 1000*(r[0]*P.K/200+r[1]*M/200+.25*T/200)+tb([200,199,197,190,180,140,90,20,0],P.eng)/200*150+tb([0,0,0,0,-2,-4,-6,-8,-10],P.his);}};
 U["홍익대(서울)"]={txt:function(n){return n?"자연: 국 20·수 35·탐 30·영 15, 모두 표준점수 (미적·기하 3%, 과탐 3%)":"인문: 국 30·수 30·탐 25·영 15, 모두 표준점수";},
-  f:function(x,P){var n=isNat(x),r=n?[.2,.35,.3]:[.3,.3,.25],T=0;P.t.forEach(function(t){T+=t.std*(n&&t.sci?1.03:1);});
+  f:function(x,P){var n=natF(x),r=n?[.2,.35,.3]:[.3,.3,.25],T=0;P.t.forEach(function(t){T+=t.std*(n&&t.sci?1.03:1);});
     return r[0]*P.K+r[1]*P.M*(n&&P.calc?1.03:1)+r[2]*T+.15*tb([100,95,88,79,68,55,40,23,4],P.eng)+tb([10,10,10,9.9,9.8,9.7,9.6,9.5,9.4],P.his);}};
-function kmuType(x){return nm(x,/\(C\)/)?"c":nm(x,/\(A\)|\(인문\)/)?"h":nm(x,/\(B\)|\(자연\)/)?"n":isNat(x)?"n":"h";}
+function kmuType(x){return nm(x,/\(C\)/)?"c":nm(x,/\(A\)|\(인문\)/)?"h":nm(x,/\(B\)|\(자연\)/)?"n":natF(x)?"n":"h";}
 U["국민대"]={txt:function(n,b,s,x){var t=kmuType(x);return t==="c"?"미래융합(C): 국 50·영 20·탐 30, 수학 미반영":t==="n"?"자연: 국 30·수 40·영 10·탐 20, 표준점수 (미적·기하 5%, 과탐 과목당 5%)":"인문: 국 40·수 30·영 10·탐 20, 표준점수";},
   f:function(x,P){var t=kmuType(x),n=t==="n",T=0,e=tb([100,98,95,90,85,80,75,70,0],P.eng),h=tb([0,0,0,0,-.2,-.4,-.6,-.8,-1],P.his);P.t.forEach(function(q){T+=q.std*(n&&q.sci?1.05:1);});
     if(t==="c")return (P.K*500+T*300+e*2*200)/200+h;var w=n?[300,400]:[400,300];
     return (P.K*w[0]+P.M*(n&&P.calc?1.05:1)*w[1]+T*200+e*2*100)/200+h;}};
 function ssuType(x){if(nm(x,/자유전공학부\(인문/))return "f";if(nm(x,/자유전공학부\(자연/))return "n2";
   if(nm(x,/^수학과|^물리학과|^화학과|의생명|화학공학|신소재|전기공학|기계공학/))return "n1";
-  if(nm(x,/정보통계|산업|건축|컴퓨터|전자정보|글로벌미디어|AI소프트웨어|정보보호/)||isNat(x))return "n2";return x.cat===5?"b":"h";}
+  if(nm(x,/정보통계|산업|건축|컴퓨터|전자정보|글로벌미디어|AI소프트웨어|정보보호/)||natF(x))return "n2";return x.cat===5?"b":"h";}
 U["숭실대"]={txt:function(n,b,s,x){var t=ssuType(x);return t==="n1"?"자연1: 국 20·수 35·영 15·탐 30 (미적·기하 7%, 과탐 과목당 3%)":t==="n2"?"자연2: 국 20·수 35·영 15·탐 30 (미적·기하 5%, 과탐 과목당 3%)":t==="b"?"경상: 국 25·수 35·영 15·탐 25 (사탐 과목당 3%)":t==="f"?"자유전공(인문): 국 30·수 30·영 15·탐 25 (사탐 과목당 3%)":"인문: 국 35·수 20·영 20·탐 25 (사탐 과목당 3%)";},
   f:function(x,P){var t=ssuType(x),n=t==="n1"||t==="n2",r=n?[.2,.35,.3,150]:t==="b"?[.25,.35,.25,150]:t==="f"?[.3,.3,.25,150]:[.35,.2,.25,200];
     var M=P.M*(n&&P.calc?(t==="n1"?1.07:1.05):1);
@@ -359,7 +361,7 @@ function GD(name,pick){U[name]={txt:function(n,b,s,x){var p=pick(x);return Array
 function n2(x,re){return re.test(x.nm.replace(/전공학/g,"전공 학"));}
 function nat2(x){if(n2(x,/\(인문|인문사회|\(사회|사회적성/))return false;if(n2(x,/\(자연|\(이공|공학|공과|이학적성/))return true;
   if(n2(x,/사회과학|인문과학|행정|경영|경제|정치|인문|문헌|언론|미디어|관광|호텔|무역|회계|세무|금융|법|심리|복지|^교육학|리더십|국어|영어|유아|아동|소비자|국제|통상|물류|문화|어문|사학|철학|주거|공간환경|지리교육|역사|사회교육|윤리|한문|일어|특수교육|상담|신문|광고|커뮤니케이션|글로벌|경찰|군사|안보|외교|언어|문학|중국|일본|독일|프랑스|러시아|스페인|한국어|영미|고고|신학|종교|부동산|도시계획|사회학|경상|상경|통번역/))return false;
-  return isNat(x)||n2(x,/과학|소프트웨어|컴퓨터|AI|전자|전기|기계|건축|반도체|에너지|바이오|간호|수학|통계|화학|물리|생명|약학|의예|의학|수의|IT|ICT|데이터|로봇|모빌리티|신소재|환경|토목|식품|정보|원예|산림|농|동물|해양|조경|식물|자연|의류|이공|축산|수산|스마트팜|방위산업|클라우드|지능|드론|자율주행/);}
+  return natF(x)||n2(x,/과학|소프트웨어|컴퓨터|AI|전자|전기|기계|건축|반도체|에너지|바이오|간호|수학|통계|화학|물리|생명|약학|의예|의학|수의|IT|ICT|데이터|로봇|모빌리티|신소재|환경|토목|식품|정보|원예|산림|농|동물|해양|조경|식물|자연|의류|이공|축산|수산|스마트팜|방위산업|클라우드|지능|드론|자율주행/);}
 /* 서울과기대 */
 (function(){var e=[135,132,128,120,100,80,60,30,0],h=[0,0,0,-1,-2,-3,-4,-5,-10];
 GD("서울과기대",function(x){if(n2(x,/문예창작/))return {nm:"문예창작",r:[57,0,43,0],mode:"max",e:e,h:h};
@@ -613,11 +615,11 @@ function render(){
     var eff=okL.length?okL.reduce(function(a,r){return a+(r.d-r.simple);},0)/okL.length:null;
     var near=okL.slice().sort(function(a,b){return Math.abs(a.d)-Math.abs(b.d);})[0];
     var sample=(list[0]||all[0]);var sx=sample?sample.x:{cat:0,tm:"",nm:""};
-    var txts=[];list.forEach(function(r){var t=U[u].txt(isNat(r.x),r.x.cat===5,r.x.cat===6,r.x);if(txts.indexOf(t)<0)txts.push(t);});txts.sort();var txt=txts.length?txts.join(" / "):U[u].txt(isNat(sx),sx.cat===5,sx.cat===6,sx);
+    var txts=[];list.forEach(function(r){var t=U[u].txt(natF(r.x),r.x.cat===5,r.x.cat===6,r.x);if(txts.indexOf(t)<0)txts.push(t);});txts.sort();var txt=txts.length?txts.join(" / "):U[u].txt(natF(sx),sx.cat===5,sx.cat===6,sx);
     sum+="<tr class='unirow' data-u='"+esc(u)+"'><td class='l'><b>"+esc(u)+"</b></td><td class='l w est'>"+esc(txt)+"</td><td class='n "+(eff==null?"":eff>0.2?"up":eff<-0.2?"down":"")+"'>"+(eff==null?"—":sg(eff))+"</td><td class='l w'>"+(near?esc(near.x.nm)+" <span class='est'>("+near.x.gun+"군)</span>":"<span class='est'>해당 계열 없음</span>")+"</td><td class='n'>"+(near?sg(near.d):"—")+"</td><td class='l'>"+(okL.length?JUD.map(function(j){return cnt[j[0]]?"<span class='pill p-"+j[0]+"'>"+j[1]+" "+cnt[j[0]]+"</span> ":"";}).join(""):(list.length?"<span class='pill p-no'>지원 불가</span>":"—"))+"</td></tr>";
     if(u!==selU)return;
     var cntA={};all.forEach(function(r){cntA[r.j[0]]=(cntA[r.j[0]]||0)+1;});all.sort(function(a,b){return b.d-a.d;});
-    var tA=[];all.forEach(function(r){var t=U[u].txt(isNat(r.x),r.x.cat===5,r.x.cat===6,r.x);if(tA.indexOf(t)<0)tA.push(t);});tA.sort();
+    var tA=[];all.forEach(function(r){var t=U[u].txt(natF(r.x),r.x.cat===5,r.x.cat===6,r.x);if(tA.indexOf(t)<0)tA.push(t);});tA.sort();
     var rows=all.map(function(r){var x=r.x,fl=r.block.slice();
       if(r.avgOnly)fl.push("과목별 합격선 미공개 → 평균 백분위로 계산");
       if(x.gf===3)fl.push("2027 모집단위명 확인 필요");

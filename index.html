@@ -464,7 +464,7 @@ function conv(t,raw,ovStd,ovPct,full){
     var P2=pts(t).map(function(p){return [p[1],p[1],p[2]];});r.pct=Math.round(lerp(P2,+ovStd,2));r.g=gradeByPct(r.pct);}
   return r;
 }
-function engGrade(r){if(r===""||r==null||isNaN(r))return null;r=+r;var g=Math.floor((100-r)/10)+1;return Math.max(1,Math.min(9,r>=90?1:g));}
+function engGrade(r){if(r===""||r==null||isNaN(r))return null;r=+r;var g=Math.floor((99-r)/10)+1;return Math.max(1,Math.min(9,r>=90?1:g));}
 function hisGrade(r){if(r===""||r==null||isNaN(r))return null;r=+r;var c=[40,35,30,25,20,15,10,5];for(var i=0;i<8;i++)if(r>=c[i])return i+1;return 9;}
 
 /* ---------- 대학 데이터 ---------- */

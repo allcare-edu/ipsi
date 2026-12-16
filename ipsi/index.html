@@ -870,7 +870,7 @@ function conv(t,raw,ovStd,ovPct,full){
     var P2=pts(t).map(function(p){return [p[1],p[1],p[2]];});r.pct=Math.round(lerp(P2,+ovStd,2));r.g=gradeByPct(r.pct);}
   return r;
 }
-function engGrade(r){if(r===""||r==null||isNaN(r))return null;r=+r;var g=Math.floor((100-r)/10)+1;return Math.max(1,Math.min(9,r>=90?1:g));}
+function engGrade(r){if(r===""||r==null||isNaN(r))return null;r=+r;var g=Math.floor((99-r)/10)+1;return Math.max(1,Math.min(9,r>=90?1:g));}
 function hisGrade(r){if(r===""||r==null||isNaN(r))return null;r=+r;var c=[40,35,30,25,20,15,10,5];for(var i=0;i<8;i++)if(r>=c[i])return i+1;return 9;}
 
 /* ---------- 대학 데이터 ---------- */
@@ -1298,7 +1298,7 @@ function pts(t){var c=t.cuts.map(function(p){return p.slice();}).sort(function(a
 function lerp(P,x,col){if(x<=P[0][0])return P[0][col];for(var i=1;i<P.length;i++){if(x<=P[i][0]){var a=P[i-1],b=P[i];return a[col]+(b[col]-a[col])*(x-a[0])/((b[0]-a[0])||1);}}return P[P.length-1][col];}
 function gByPct(p){var c=[96,89,77,60,40,23,11,4];for(var i=0;i<8;i++)if(p>=c[i])return i+1;return 9;}
 function pctOf(t,raw,ovp){if(ovp!==""&&ovp!=null&&!isNaN(ovp))return +ovp;if(raw===""||raw==null||isNaN(raw)||!t)return null;return lerp(pts(t),+raw,2);}
-function engG(r){if(r===""||r==null||isNaN(r))return null;r=+r;return r>=90?1:Math.max(1,Math.min(9,Math.floor((100-r)/10)+1));}
+function engG(r){if(r===""||r==null||isNaN(r))return null;r=+r;return r>=90?1:Math.max(1,Math.min(9,Math.floor((99-r)/10)+1));}
 function hisG(r){if(r===""||r==null||isNaN(r))return null;r=+r;var c=[40,35,30,25,20,15,10,5];for(var i=0;i<8;i++)if(r>=c[i])return i+1;return 9;}
 var EXN={mar:"3월",jun:"6월",sep:"9월",oct:"10월"};
 function fromJungsi(){var j=load(KEY28);if(!j||!j.grade||!j.exam)return null;var t=C[j.grade+"_"+j.exam];if(!t)return null;var adj=+st.adj||0;
